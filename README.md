@@ -1,17 +1,41 @@
 # Krikbuzz Live
-Real-time cricket match centre with AI. Node, Express, ws, Postgres, optional Redis, plain HTML/JS PWA.
-Built with AI assistance (Claude), as the challenge rules allow.
+A real-time cricket match centre with AI.
+
+- Live: https://krikbuzz-live-h2vy.onrender.com
+- Design notes: [ARCHITECTURE.md](ARCHITECTURE.md). Deployment: [DEPLOY.md](DEPLOY.md).
+
+## Setup
+Needs Node 20 or newer.
 
     npm install
-    npm start     # http://localhost:3000, no database or AI key needed to try it
-    npm test      # contract and unit tests
+    npm start          # http://localhost:3000, works without a database or AI key
+    npm test           # contract and unit tests
+    npm run loadtest -- https://krikbuzz-live-h2vy.onrender.com
 
-Deployment: DEPLOY.md. Configuration: .env.example.
+Configuration is through environment variables: see [.env.example](.env.example).
 
-## Architecture
-    simulator -> Postgres (stored with seq) -> hub -> WebSocket -> every fan
-                                                 \-> Redis pub/sub -> second instance
-                 commentary worker (every 15s, batched) -> LLM -> "commentary" update
+## Test logins
+| Role | Email | Password |
+|---|---|---|
+| Fan | demo@krikbuzz.test | krikbuzz-demo |
+
+Anyone can also sign up. The admin account is set through `ADMIN_EMAIL` and `ADMIN_PASSWORD`
+and its password is deliberately not stored in this repository.
+
+## Feature status
+| Item | Status |
+|---|---|
+| M1 Auth and roles | Done |
+| M2 Live feed, sequenced balls | Done |
+| M3 WebSocket fan-out and replay | Done. 50 clients on the live link: 6 of 6 balls to all, 65 ms spread |
+| M4 Predictions and leaderboard | Done |
+| M5 Chat, rate limit, moderation | Done |
+| M6 AI commentary and Ask | Done |
+| M7 Responsive UI and accessibility basics | Done |
+| G1 Redis pub/sub | Done, tested with two local instances; the live link runs one |
+| G2 Innings summary | Done |
+| Offline scorecard (PWA), voice Ask | Done (voice needs a browser with speech recognition) |
+| Push notifications | Not built |
 
 ## API
 | Method | Path | Auth |
@@ -23,17 +47,11 @@ Deployment: DEPLOY.md. Configuration: .env.example.
 | POST | /api/matches/demo/simulate `{balls}` | admin |
 | WS | /ws?matchId=demo&since=N | - |
 
-WebSocket message types: `ball`, `commentary`, `chat`, `leaderboard`, `summary`.
+## AI usage log
+| When | Tool | What it did |
+|---|---|---|
+| 24 Dec | Claude (Sonnet 5.6) | Wrote the application code, tests and first docs from the problem statement |
+| 25 Dec | Claude | Guided deployment; fixed commentary that referred to earlier balls, a simulator stall during redeploys, and database usage when idle |
+| Running app | Gemini | Commentary, question classification, chat moderation, innings summary |
 
-## Decisions
-- `over` is 1-based (first over is 1). The screen shows cricket notation (0.1 is the first ball).
-- Predictions are open only for the next over that has not started. 10 points exact, 3 for an adjacent range.
-- The match loops: `seq` never resets, `game` counts matches. The last 10 games are kept.
-- Ball, scoreboard and prediction rules are all server-side.
-
-## Known limits
-- One instance runs the simulator; if it stops, balls stop until it restarts (it resumes from the database).
-- With no AI key, or when the free quota runs out, commentary uses templates, "Ask" uses keyword
-  matching and moderation uses a word list.
-- AI commentary is only generated while someone is watching, to save quota.
-- The word list and number checks are guardrails, not a guarantee.
+I deployed the app, ran the tests and checked the live site.
