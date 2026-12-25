@@ -63,6 +63,7 @@ test('invented commentary is rejected', () => {
   const ball = { runs: 1, runsBat: 1, over: 2, ball: 3, total: 14, wickets: 0, wicket: false, batter: 'Arjun Mehta', bowler: 'Siddharth Roy' };
   assert.ok(isGrounded('Mehta nudges it for 1, 14 on the board.', ball));
   assert.ok(!isGrounded('Mehta brings up 50!', ball));
+  assert.ok(!isGrounded('Another single for Mehta.', ball));
   assert.ok(!isGrounded('SIX! Huge hit.', ball));
   assert.ok(!isGrounded('Kabir watches from the other end.', ball));
 });

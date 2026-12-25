@@ -24,7 +24,7 @@ export function isGrounded(text, ball) {
   if (typeof text !== 'string' || text.length > 200) return false;
   const allowed = new Set([ball.runs, ball.runsBat, ball.over, ball.ball, ball.total, ball.wickets].map(String));
   if ((text.match(/\d+(\.\d+)?/g) ?? []).some((n) => !allowed.has(n))) return false;
-  if (/fifty|century|hundred|hat-?trick|record|partnership|maiden|twenty|thirty|forty/i.test(text)) return false;
+  if (/fifty|century|hundred|hat-?trick|record|partnership|maiden|twenty|thirty|forty|back.to.back|consecutive|in a row|\banother\b|\bagain\b/i.test(text)) return false;
   if (/\bsix\b/i.test(text) && ball.runsBat !== 6) return false;
   if (/\bfour\b|boundary/i.test(text) && ![4, 6].includes(ball.runsBat)) return false;
   if (/\b(out|wicket|bowled him|caught)\b/i.test(text) && !ball.wicket) return false;
