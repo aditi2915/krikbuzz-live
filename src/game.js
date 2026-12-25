@@ -62,6 +62,7 @@ export class Game {
         [this.matchId, ball.seq, ball.game, ball.innings, ball.over, JSON.stringify(ball)]);
     } catch (e) {
       this.head = this.last;
+      await this.load(); // another server may have written this ball (redeploy)
       throw e;
     }
     this.apply(ball);
