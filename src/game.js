@@ -7,6 +7,7 @@ import { llmEnabled } from './llm.js';
 export const BUCKETS = ['0-5', '6-10', '11+'];
 export const bucketOf = (runs) => (runs <= 5 ? 0 : runs <= 10 ? 1 : 2);
 const KEEP_GAMES = 10;
+const IDLE_AFTER_MS = 5 * 60_000; // pause when nobody is using the match, to save database hours
 
 // The only over that accepts predictions: the next one that has not started.
 export function openOver(last) {
@@ -18,6 +19,7 @@ export function openOver(last) {
 export class Game {
   constructor(db, matchId, config) {
     Object.assign(this, { db, matchId, config, balls: [], last: null, head: null, hub: null, summary: null });
+    this.lastActive = Date.now(); // last time anyone called the API
     this.pending = [];            // balls waiting for AI commentary
     this.usage = { day: '', calls: 0 };
     this.chain = Promise.resolve(); // runs ball production one at a time
@@ -62,7 +64,7 @@ export class Game {
         [this.matchId, ball.seq, ball.game, ball.innings, ball.over, JSON.stringify(ball)]);
     } catch (e) {
       this.head = this.last;
-      await this.load(); // another server may have written this ball (redeploy)
+      await this.load(); // another instance may have written this seq (e.g. during a redeploy)
       throw e;
     }
     this.apply(ball);
@@ -107,10 +109,15 @@ export class Game {
     }
   }
 
+  // With Redis, fans may be connected to another instance, so never pause.
+  isWatched(now = Date.now()) {
+    return Boolean(this.hub.redis) || this.hub.viewers(this.matchId) > 0 || now - this.lastActive < IDLE_AFTER_MS;
+  }
+
   start() {
     const report = (e) => console.error(e.message);
     this.timers = [
-      setInterval(() => this.bowl().catch(report), this.config.tickMs),
+      setInterval(() => this.isWatched() && this.bowl().catch(report), this.config.tickMs),
       setInterval(() => this.flushCommentary().catch(report), this.config.commentaryEveryMs),
     ];
   }

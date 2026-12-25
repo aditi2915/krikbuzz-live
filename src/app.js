@@ -41,6 +41,11 @@ export async function createServer(config, { dataDir } = {}) {
   });
   app.use(express.json({ limit: '10kb' }));
 
+  app.use('/api', (req, _res, next) => {
+    if (req.path !== '/health') game.lastActive = Date.now(); // the keep-awake ping does not count
+    next();
+  });
+
   app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
   app.post('/api/auth/signup', async (req, res) => res.status(201).json(await auth.signup(req.body)));
   app.post('/api/auth/login', async (req, res) => res.json(await auth.login(req.body)));
