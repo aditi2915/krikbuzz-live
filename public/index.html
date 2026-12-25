@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b3d2e">
+  <title>Krikbuzz Live</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <h1>Krikbuzz Live</h1>
+    <span id="status" role="status">Connecting…</span>
+    <button id="account" type="button">Log in</button>
+  </header>
+
+  <section class="score" aria-label="Scoreboard">
+    <p id="teams">Loading match…</p>
+    <p id="total" aria-live="polite">–</p>
+    <p id="meta"></p>
+    <p id="players"></p>
+    <ol id="thisover" aria-label="This over"></ol>
+  </section>
+
+  <nav aria-label="Match sections">
+    <button type="button" data-tab="feed" aria-current="page">Live</button>
+    <button type="button" data-tab="card">Scorecard</button>
+    <button type="button" data-tab="predict">Predict</button>
+    <button type="button" data-tab="chat">Chat</button>
+    <button type="button" data-tab="ask">Ask</button>
+  </nav>
+
+  <main id="main">
+    <section id="feed" aria-label="Ball by ball">
+      <aside id="summary" hidden></aside>
+      <p class="empty" id="feed-empty">Waiting for the first ball…</p>
+      <ul id="balls"></ul>
+    </section>
+
+    <section id="card" hidden aria-label="Scorecard">
+      <div id="cards"><p class="empty">Loading scorecard…</p></div>
+    </section>
+
+    <section id="predict" hidden aria-label="Predictions">
+      <h2 id="open-over">Next over</h2>
+      <p>How many runs? 10 points if right, 3 if one range away.</p>
+      <div class="row" role="group" aria-label="Choose a run range">
+        <button type="button" class="bucket" data-bucket="0-5">0–5</button>
+        <button type="button" class="bucket" data-bucket="6-10">6–10</button>
+        <button type="button" class="bucket" data-bucket="11+">11+</button>
+      </div>
+      <p id="predict-msg" role="status"></p>
+      <h2>Leaderboard</h2>
+      <ol id="leaders"></ol>
+    </section>
+
+    <section id="chat" hidden aria-label="Fan chat">
+      <ul id="messages" aria-live="polite"></ul>
+      <form id="chat-form">
+        <label class="sr" for="chat-text">Message</label>
+        <input id="chat-text" maxlength="300" placeholder="Say something…" autocomplete="off" required>
+        <button>Send</button>
+      </form>
+      <p id="chat-msg" role="alert"></p>
+    </section>
+
+    <section id="ask" hidden aria-label="Ask the match">
+      <form id="ask-form">
+        <label class="sr" for="ask-text">Question</label>
+        <input id="ask-text" maxlength="200" placeholder="Who is the top scorer?" required>
+        <button>Ask</button>
+        <button type="button" id="mic" aria-label="Ask by voice" hidden>🎤</button>
+      </form>
+      <p id="answer" role="status"></p>
+    </section>
+  </main>
+
+  <dialog id="auth" aria-labelledby="auth-title">
+    <form id="auth-form">
+      <h2 id="auth-title">Log in</h2>
+      <label id="name-row" hidden>Name <input name="name" maxlength="50" autocomplete="nickname"></label>
+      <label>Email <input name="email" type="email" required autocomplete="email"></label>
+      <label>Password <input name="password" type="password" minlength="6" required autocomplete="current-password"></label>
+      <p id="auth-msg" role="alert"></p>
+      <button>Continue</button>
+      <button type="button" id="auth-switch">New here? Sign up</button>
+      <button type="button" id="auth-close">Close</button>
+    </form>
+  </dialog>
+  <script src="app.js" type="module"></script>
+</body>
+</html>
